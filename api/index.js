@@ -142,27 +142,31 @@ const categories = [
 
 export default function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Content-Type', 'application/json');
 
+  // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     res.status(200).end();
     return;
   }
 
+  const url = req.url || '';
+  const pathname = url.split('?')[0];
+
   // GET /api/products
-  if (req.url === '/api/products' || req.url.startsWith('/api/products?')) {
+  if (pathname === '/api/products') {
     return res.status(200).json({ products, brands: ['YU Skin'] });
   }
 
   // GET /api/categories
-  if (req.url === '/api/categories' || req.url.startsWith('/api/categories?')) {
+  if (pathname === '/api/categories') {
     return res.status(200).json({ categories });
   }
 
   // GET /api/products/:id
-  const productMatch = req.url.match(/^\/api\/products\/(\d+)/);
+  const productMatch = pathname.match(/^\/api\/products\/(\d+)$/);
   if (req.method === 'GET' && productMatch) {
     const id = Number(productMatch[1]);
     const product = products.find(p => p.id === id);
@@ -171,13 +175,14 @@ export default function handler(req, res) {
   }
 
   // Health check
-  if (req.url === '/api/health' || req.url.startsWith('/api/health?')) {
+  if (pathname === '/api/health') {
     return res.status(200).json({
       status: 'ok',
       brand: 'YU Skin',
-      message: 'API running on Vercel'
+      message: 'API running on Vercel',
+      timestamp: new Date().toISOString()
     });
   }
 
-  res.status(404).json({ error: 'Not found' });
+  return res.status(404).json({ error: 'Endpoint not found' });
 }

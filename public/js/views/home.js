@@ -1,5 +1,6 @@
 import { api } from '../api.js';
 import { attachProductCardEvents, renderProductCard } from '../components.js';
+import { getBrandLogoPath } from '../logo-handler.js';
 import { store } from '../store.js';
 
 export async function renderHomeView(container) {
@@ -71,6 +72,58 @@ export async function renderHomeView(container) {
         ${[...brands, ...brands].map((b) => `<span class="brand-ribbon-item">${b}</span>`).join('')}
       </div>
     </div>
+
+    <!-- Sección de Marcas Interactiva -->
+    <section class="brands-section" style="padding: 60px 28px; background: linear-gradient(135deg, #FFF8F3 0%, #FCEEE7 100%);">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">NUESTROS COLABORADORES</span>
+            <h2 class="section-title">Marcas <em>asociadas</em></h2>
+            <p class="section-subtitle">Colaboramos con las mejores marcas de cuidado facial del mundo. Haz clic en cualquiera para filtrar productos.</p>
+          </div>
+        </div>
+
+        <div class="brands-grid" id="brands-filter-grid" style="
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+          gap: 16px;
+          margin-top: 40px;
+        ">
+          ${['CeraVe', 'COSRX', 'Beauty of Joseon', 'SKIN1004', 'La Roche-Posay', 'Cetaphil', 'Neutrogena', 'Anua', 'Round Lab', 'Haruharu Wonder', 'The Ordinary', 'Eucerin', 'AXIS-Y', 'EltaMD', 'Clinique', 'Purito', 'Biodance'].map(brand => {
+            const logoPath = getBrandLogoPath(brand);
+            return `
+              <button class="brand-filter-card" data-brand="${brand}" style="
+                background: white;
+                border: 2px solid transparent;
+                border-radius: 12px;
+                padding: 16px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 100px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                box-shadow: 0 4px 15px rgba(201, 123, 95, 0.1);
+              " onmouseover="
+                this.style.boxShadow = '0 8px 25px rgba(201, 123, 95, 0.2)';
+                this.style.transform = 'translateY(-4px)';
+              " onmouseout="
+                this.style.boxShadow = '0 4px 15px rgba(201, 123, 95, 0.1)';
+                this.style.transform = 'translateY(0)';
+              ">
+                ${logoPath ? `<img src="${logoPath}" alt="${brand}" style="max-width: 90%; max-height: 70px; object-fit: contain;" onerror="this.style.display='none'; this.parentElement.classList.add('no-logo');"/>` : ''}
+                <span class="brand-name-fallback" style="font-size: 12px; font-weight: 600; color: #9C6857; text-align: center; ${logoPath ? 'display: none;' : ''}">${brand}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <div style="text-align: center; margin-top: 40px;">
+          <button id="clear-brand-filter" class="btn btn-secondary btn-sm" style="display: none;">Limpiar filtro</button>
+        </div>
+      </div>
+    </section>
 
     <!-- Compra por rutina (Bento Steps) -->
     <section class="section-block">
@@ -205,6 +258,51 @@ export async function renderHomeView(container) {
       window.location.hash = '#/catalogo';
     });
   });
+
+  // Event listeners para filtro de marcas
+  const brandCards = container.querySelectorAll('.brand-filter-card');
+  const clearBtn = document.getElementById('clear-brand-filter');
+
+  brandCards.forEach((card) => {
+    card.addEventListener('click', () => {
+      const brand = card.dataset.brand;
+      
+      // Toggle selección
+      if (card.dataset.selected === 'true') {
+        card.dataset.selected = 'false';
+        card.style.borderColor = 'transparent';
+        card.style.backgroundColor = 'white';
+        store.catalogFilters.brand = '';
+        clearBtn.style.display = 'none';
+      } else {
+        // Deseleccionar otros
+        brandCards.forEach(c => {
+          c.dataset.selected = 'false';
+          c.style.borderColor = 'transparent';
+          c.style.backgroundColor = 'white';
+        });
+        
+        // Seleccionar este
+        card.dataset.selected = 'true';
+        card.style.borderColor = '#9C6857';
+        card.style.backgroundColor = 'rgba(201, 123, 95, 0.05)';
+        store.catalogFilters.brand = brand;
+        clearBtn.style.display = 'inline-block';
+      }
+    });
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      brandCards.forEach(c => {
+        c.data.selected = 'false';
+        c.style.borderColor = 'transparent';
+        c.style.backgroundColor = 'white';
+      });
+      store.catalogFilters.brand = '';
+      clearBtn.style.display = 'none';
+    });
+  }
 
   const grid = document.getElementById('home-featured-grid');
   if (grid) {

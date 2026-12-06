@@ -1,8 +1,6 @@
 // Logotipo oficial de YU Skin (Propuesta 1: Rombo con la letra Y)
 // y mapeo de fotografía editorial de estudio por tipo de producto
 
-import { getProductImageHTML } from './product-images-map.js';
-
 export function renderHeaderLogo() {
   return `
     <div style="display:flex;align-items:center;gap:11px;">
@@ -36,10 +34,23 @@ export function renderOfficialVerticalLogo(size = 86) {
 }
 
 export function renderProductIllustration(product) {
+  // Sistema de imágenes: usar imágenes categoría-específicas existentes
+  const type = product?.container_type || 'jar';
+  
+  let src;
+  if (type === 'cleanser') src = '/images/prod-cleanser.jpg';
+  else if (type === 'toner') src = '/images/prod-essence.jpg';
+  else if (type === 'essence') src = '/images/prod-essence.jpg';
+  else if (type === 'serum') src = '/images/prod-serum.jpg';
+  else if (type === 'jar') src = '/images/prod-jar.jpg';
+  else if (type === 'gel') src = '/images/prod-serum.jpg';
+  else if (type === 'sunscreen') src = '/images/prod-sunscreen.jpg';
+  else if (type === 'mask') src = '/images/prod-cleanser.jpg';
+  else if (type === 'eye-cream') src = '/images/prod-jar.jpg';
+  else src = '/images/prod-serum.jpg';
+  
   const alt = `${product.brand || ''} ${product.name || 'Producto YU Skin'}`.trim();
-  const imagePath = getProductImageHTML(product);
-  // getProductImageHTML ya genera el <picture> con onerror fallback
-  return imagePath;
+  return `<img src="${src}" alt="${escapeAttr(alt)}" class="product-photo" loading="lazy">`;
 }
 
 function escapeAttr(str) {

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFF8F3;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#F5D7CA;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="500" fill="url(#bgGrad)"/>
+  
+  <!-- Geometric shapes suggesting cleanser bottle -->
+  <circle cx="200" cy="150" r="45" fill="#EAD8CF" opacity="0.6"/>
+  <rect x="175" y="210" width="50" height="120" rx="8" fill="#D4A574" opacity="0.4"/>
+  <rect x="160" y="190" width="80" height="20" rx="4" fill="#C97B5F" opacity="0.3"/>
+  
+  <!-- Category icon -->
+  <text x="200" y="380" font-family="Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#9C6857">Limpieza Facial</text>
+  <text x="200" y="420" font-family="Arial, sans-serif" font-size="14" text-anchor="middle" fill="#8C746B">Fotografía pendiente</text>
+</svg>

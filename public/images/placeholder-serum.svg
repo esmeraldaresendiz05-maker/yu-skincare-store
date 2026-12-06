@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <defs>
+    <linearGradient id="bgGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFF8F3;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#E6A99C;stop-opacity:0.2" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="500" fill="url(#bgGrad3)"/>
+  
+  <!-- Geometric shapes suggesting serum dropper -->
+  <circle cx="200" cy="140" r="35" fill="#D4A574" opacity="0.5"/>
+  <rect x="185" y="190" width="30" height="150" rx="4" fill="#C97B5F" opacity="0.4"/>
+  <polygon points="195,190 205,190 200,175" fill="#E6A99C" opacity="0.5"/>
+  <circle cx="200" cy="360" r="20" fill="#D4A574" opacity="0.3"/>
+  
+  <!-- Category icon -->
+  <text x="200" y="380" font-family="Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#9C6857">Sueros y Tratamientos</text>
+  <text x="200" y="420" font-family="Arial, sans-serif" font-size="14" text-anchor="middle" fill="#8C746B">Fotografía pendiente</text>
+</svg>

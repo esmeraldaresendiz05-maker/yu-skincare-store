@@ -1,6 +1,8 @@
 // Logotipo oficial de YU Skin (Propuesta 1: Rombo con la letra Y)
 // y mapeo de fotografía editorial de estudio por tipo de producto
 
+import { getProductImageHTML } from './product-images-map.js';
+
 export function renderHeaderLogo() {
   return `
     <div style="display:flex;align-items:center;gap:11px;">
@@ -33,35 +35,11 @@ export function renderOfficialVerticalLogo(size = 86) {
   `;
 }
 
-export function getProductPhotoPath(product) {
-  const photoPaths = [
-    '/images/prod-001.jpg',
-    '/images/prod-002.jpg',
-    '/images/prod-003.jpg',
-    '/images/prod-004.jpg',
-    '/images/prod-005.jpg',
-    '/images/prod-006.jpg',
-    '/images/prod-007.jpg'
-  ];
-  const productId = Number(product?.id);
-  if (Number.isInteger(productId) && productId > 0) {
-    return photoPaths[(productId - 1) % photoPaths.length];
-  }
-
-  const type = product?.container_type || 'dropper';
-  if (type === 'dropper') return '/images/prod-serum.jpg';
-  if (type === 'pump') return '/images/prod-essence.jpg';
-  if (type === 'sunscreen' || type === 'tube') return '/images/prod-sunscreen.jpg';
-  if (type === 'jar') return '/images/prod-jar.jpg';
-  if (type === 'cleanser' || type === 'toner' || type === 'micellar') return '/images/prod-cleanser.jpg';
-  if (type === 'mask') return '/images/hero-skincare.jpg';
-  return '/images/prod-serum.jpg';
-}
-
 export function renderProductIllustration(product) {
-  const src = getProductPhotoPath(product);
   const alt = `${product.brand || ''} ${product.name || 'Producto YU Skin'}`.trim();
-  return `<img src="${src}" alt="${escapeAttr(alt)}" class="product-photo" loading="lazy">`;
+  const imagePath = getProductImageHTML(product);
+  // getProductImageHTML ya genera el <picture> con onerror fallback
+  return imagePath;
 }
 
 function escapeAttr(str) {

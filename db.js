@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { hashPassword } from './auth.js';
+import { PRODUCTS_50 } from './seed-50products.js';
 
 export function initDatabase(dbPath = path.join(process.cwd(), 'data', 'yuskin.db')) {
   const dir = path.dirname(dbPath);
@@ -158,15 +159,64 @@ function seedInitialData(db) {
       '55 0000 0001',
       'Oficina Central YU Skin, Estado de México'
     );
-    insertUser.run(
-      'Andrea López (Demo)',
-      'andrea.demo@yuskin.mx',
-      hashPassword('Cliente2026!'),
-      'cliente',
-      '55 0000 0002',
-      'Naucalpan de Juárez, Estado de México'
-    );
   }
+
+  const catCount = db.prepare('SELECT COUNT(*) AS count FROM categories').get().count;
+  if (catCount === 0) {
+    const categories = [
+      ['limpiadores', 'Limpiadores', 'Limpieza', '01', 'Geles y aguas micelares para limpiar el rostro'],
+      ['tonicos', 'Tónicos', 'Limpieza', '01', 'Tónicos faciales para preparar la piel'],
+      ['esencias', 'Esencias', 'Hidratación', '02', 'Esencias ligeras para hidratación profunda'],
+      ['cremas-hidratantes', 'Cremas hidratantes', 'Hidratación', '02', 'Cremas para mantener la hidratación'],
+      ['serums', 'Sérums', 'Tratamientos', '03', 'Sérums concentrados para tratamientos específicos'],
+      ['mascarillas', 'Mascarillas', 'Tratamientos', '03', 'Mascarillas para cuidado intensivo'],
+      ['protectores-solares', 'Protectores solares', 'Protección solar', '04', 'Protectores solares faciales']
+    ];
+    const insertCat = db.prepare(`
+      INSERT INTO categories (slug, name, macro_step, step_number, description)
+      VALUES (?, ?, ?, ?, ?)
+    `);
+    for (const c of categories) {
+      insertCat.run(...c);
+    }
+  }
+
+  const prodCount = db.prepare('SELECT COUNT(*) AS count FROM products').get().count;
+  if (prodCount === 0) {
+    const getCatId = (slug) => db.prepare('SELECT id FROM categories WHERE slug = ?').get(slug).id;
+    const insertProd = db.prepare(`
+      INSERT INTO products (name, brand, category_id, price, presentation, key_ingredient, target_skin, description, container_type, accent_color, stock, active, featured)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+    `);
+
+    for (const prod of PRODUCTS_50) {
+      insertProd.run(
+        prod.name,
+        prod.brand,
+        getCatId(prod.category),
+        prod.price,
+        prod.presentation,
+        prod.key_ingredient,
+        prod.target_skin,
+        prod.description,
+        prod.container_type,
+        prod.accent_color,
+        prod.stock,
+        prod.featured ? 1 : 0
+      );
+    }
+  }
+
+  const promoCount = db.prepare('SELECT COUNT(*) AS count FROM promotions').get().count;
+  if (promoCount === 0) {
+    const insertPromo = db.prepare(`
+      INSERT INTO promotions (code, description, discount_percent, active)
+      VALUES (?, ?, ?, 1)
+    `);
+    insertPromo.run('YUSKIN10', 'Descuento de bienvenida YU Skin', 10);
+    insertPromo.run('VERANO2026', 'Promoción de verano', 15);
+  }
+}
 
   const catCount = db.prepare('SELECT COUNT(*) AS count FROM categories').get().count;
   if (catCount === 0) {

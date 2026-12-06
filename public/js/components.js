@@ -1,5 +1,6 @@
 import { api } from './api.js';
 import { renderProductIllustration } from './logo.js';
+import { getBrandLogoPath } from './logo-handler.js';
 import { escapeHtml, formatMXN, showToast, store } from './store.js';
 
 export function renderProductCard(product) {
@@ -24,7 +25,16 @@ export function renderProductCard(product) {
           <button type="button" class="quick-view-pill" data-action="open-detail" data-id="${product.id}">Vista rápida</button>
         </div>
       </div>
-      <div class="product-brand-pill">${escapeHtml(product.brand)}</div>
+      <div class="product-brand-pill">
+        ${(() => {
+          const logoPath = getBrandLogoPath(product.brand);
+          if (logoPath) {
+            return `<img src="${logoPath}" alt="${escapeHtml(product.brand)}" class="brand-logo-small" style="max-width: 70px; max-height: 25px; object-fit: contain;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'"/>`;
+          }
+          return '';
+        })()}
+        <span style="display: ${getBrandLogoPath(product.brand) ? 'none' : 'inline'}; font-size: 11px; font-weight: 600; color: #9C6857;">${escapeHtml(product.brand)}</span>
+      </div>
       <h3 class="product-title" data-action="open-detail" data-id="${product.id}">${escapeHtml(product.name)}</h3>
       <div class="product-meta">${escapeHtml(product.presentation)} · ${escapeHtml(product.key_ingredient)}</div>
       <div class="product-card-footer">
